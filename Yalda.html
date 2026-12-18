@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>شب یلدا مبارک | هنر سه‌بعدی و فال حافظ</title>
+  <!-- Load Persian Google Fonts: Lalezar & Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05040a;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      touch-action: none;
+    }
+
+    /* Main 3D Scene Canvas */
+    #scene {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.modal-open #scene {
+      filter: blur(8px) brightness(0.7);
+      transform: scale(1.03);
+    }
+
+    /* Minimalist Regal Header */
+    .header {
+      position: fixed;
+      top: clamp(22px, 5vh, 48px);
+      left: 0;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      padding: 0 20px;
+      transition: opacity 0.45s ease;
+    }
+
+    body.modal-open .header {
+      opacity: 0.35;
+    }
+
+    .title {
+      font-family: 'Lalezar', 'Vazirmatn', sans-serif;
+      font-size: clamp(2.35rem, 9.2vw, 4.4rem);
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      background: linear-gradient(120deg, #fff8e1 0%, #ffd27d 30%, #ff4d6d 65%, #ffe6b3 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px rgba(225, 29, 72, 0.32)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+      animation: titleShimmer 7s linear infinite;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: clamp(0.76rem, 2.8vw, 0.94rem);
+      font-weight: 300;
+      color: rgba(255, 232, 200, 0.7);
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes titleShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Bottom Glassmorphism HUD */
+    .hud-wrapper {
+      position: fixed;
+      bottom: clamp(18px, 4vh, 38px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: calc(100% - 24px);
+      max-width: 440px;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    body.modal-open .hud-wrapper {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+    }
+
+    /* Primary Action: Hafez Fortune Button */
+    .fal-btn {
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid rgba(255, 215, 130, 0.42);
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.72), rgba(88, 12, 36, 0.82));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff8e1;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: clamp(0.88rem, 3.3vw, 1rem);
+      font-weight: 600;
+      padding: 11px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(225, 29, 72, 0.3),
+        inset 0 1px 0 rgba(255, 238, 180, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .fal-btn:active {
+      transform: scale(0.95);
+    }
+
+    .fal-btn:hover {
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.85), rgba(110, 15, 45, 0.9));
+      box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(251, 191, 36, 0.42),
+        inset 0 1px 0 rgba(255, 245, 200, 0.45);
+    }
+
+    /* Minimalist Particle Morph Selector */
+    .morph-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(14, 10, 20, 0.52);
+      border: 1px solid rgba(255, 225, 180, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      width: 100%;
+    }
+
+    .morph-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(255, 240, 220, 0.68);
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: clamp(0.74rem, 2.7vw, 0.84rem);
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .morph-btn.active {
+      color: #fef3c7;
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 215, 130, 0.32);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      font-weight: 600;
+    }
+
+    .morph-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Glassmorphism Hafez Fortune Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 3, 10, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fal-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      padding: 32px 26px 26px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(28, 14, 26, 0.82), rgba(12, 8, 20, 0.9));
+      border: 1px solid rgba(255, 215, 135, 0.32);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(225, 29, 72, 0.18),
+        inset 0 1px 0 rgba(255, 235, 185, 0.28);
+      text-align: center;
+      transform: translateY(24px) scale(0.94);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.open .fal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .fal-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #fde68a;
+      letter-spacing: 0.4px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .fal-verse {
+      font-size: clamp(1.06rem, 4.1vw, 1.24rem);
+      font-weight: 500;
+      line-height: 2.05;
+      color: #fff8e7;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .fal-divider {
+      width: 64px;
+      height: 1px;
+      margin: 0 auto 18px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.7), transparent);
+    }
+
+    .fal-interpretation-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #fda4af;
+      margin-bottom: 6px;
+    }
+
+    .fal-interpretation {
+      font-size: clamp(0.86rem, 3.3vw, 0.95rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(255, 244, 232, 0.86);
+      margin-bottom: 24px;
+    }
+
+    .fal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .card-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .card-btn.accent {
+      background: linear-gradient(135deg, rgba(190, 18, 60, 0.78), rgba(136, 19, 55, 0.88));
+      border-color: rgba(255, 210, 130, 0.36);
+      color: #fff8e1;
+      font-weight: 600;
+    }
+
+    .card-btn.accent:hover {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.88), rgba(159, 18, 57, 0.94));
+    }
+
+    /* Subtle Interaction Hint */
+    .hint {
+      position: fixed;
+      top: clamp(102px, 16vh, 136px);
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 300;
+      color: rgba(255, 232, 200, 0.38);
+      pointer-events: none;
+      z-index: 8;
+      letter-spacing: 0.2px;
+      transition: opacity 0.5s ease;
+    }
+
+    body.modal-open .hint {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Regal Header -->
+  <header class="header">
+    <h1 class="title">شب یلدا مبارک</h1>
+    <p class="subtitle">بلندترین شب سال، گرم‌ترین کنار هم بودن</p>
+  </header>
+  <div class="hint">برای چرخش بکشید • برای جرقه لمس کنید</div>
+
+  <!-- Fullscreen 3D Particle Canvas -->
+  <canvas id="scene"></canvas>
+
+  <!-- Minimalist Floating Bottom HUD -->
+  <div class="hud-wrapper">
+    <button class="fal-btn" id="openFalBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/>
+      </svg>
+      <span>نیت و فال حافظ</span>
+    </button>
+
+    <div class="morph-bar" role="group" aria-label="تغییر شکل ذرات">
+      <button class="morph-btn active" data-shape="pomegranate" type="button">انار یاقوتی</button>
+      <button class="morph-btn" data-shape="moon" type="button">ماه و ستاره</button>
+      <button class="morph-btn" data-shape="book" type="button">دیوان حافظ</button>
+    </div>
+  </div>
+
+  <!-- Interactive Glassmorphism Hafez Fortune Modal -->
+  <div class="modal-overlay" id="falModal" role="dialog" aria-modal="true" aria-labelledby="falBadge">
+    <div class="fal-card">
+      <div class="fal-badge" id="falBadge">فال حافظ شب یلدا</div>
+      <div class="fal-verse" id="falVerse"></div>
+      <div class="fal-divider"></div>
+      <div class="fal-interpretation-label">تعبیر فال شما</div>
+      <div class="fal-interpretation" id="falInterpretation"></div>
+      <div class="fal-actions">
+        <button class="card-btn accent" id="newFalBtn" type="button">فال مجدد</button>
+        <button class="card-btn" id="closeFalBtn" type="button">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const morphBtns = document.querySelectorAll('.morph-btn');
+      const openFalBtn = document.getElementById('openFalBtn');
+      const closeFalBtn = document.getElementById('closeFalBtn');
+      const newFalBtn = document.getElementById('newFalBtn');
+      const falModal = document.getElementById('falModal');
+      const falVerseEl = document.getElementById('falVerse');
+      const falInterpretationEl = document.getElementById('falInterpretation');
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Authentic Hafez Fortunes (8 classic poetic couplets + warm poetic interpretations)
+      const hafezFortunes = [
+        {
+          verse: 'یوسف گمگشته بازآید به کنعان غم مخور\nکلبه احزان شود روزی گلستان غم مخور',
+          meaning: 'روزهای انتظار و دغدغه به پایان می‌رسند و گشایش، آرامش و شادی دوباره به خانه دلتان بازمی‌گردد. امیدتان را زنده نگه دارید.'
+        },
+        {
+          verse: 'درخت دوستی بنشان که کام دل به بار آرد\nنهال دشمنی برکن که رنج بی‌شمار آرد',
+          meaning: 'در این شب بلند، محبت و صبر بهترین سرمایه‌گذاری شماست. نیت قلبی‌تان با مهرورزی و گذشت به شیرین‌ترین نتیجه خواهد رسید.'
+        },
+        {
+          verse: 'مژده ای دل که مسیحا نفسی می‌آید\nکه ز انفاس خوشش بوی کسی می‌آید',
+          meaning: 'خبرهای خوشی در راه است که حال‌وهوای زندگی‌تان را تازه می‌کند. نشانه‌های روشنی از تغییر مثبت و دیدارهای دلنشین نزدیک است.'
+        },
+        {
+          verse: 'شب تاریک و بیم موج و گردابی چنین هایل\nکجا دانند حال ما سبکباران ساحل‌ها',
+          meaning: 'پشت سر گذاشتن دشواری‌های امروز، شما را پخته‌تر و قوی‌تر کرده است. استوار بمانید؛ پس از این تاریکی، سپیده‌دم روشنی در انتظار است.'
+        },
+        {
+          verse: 'بیا تا گل برافشانیم و می در ساغر اندازیم\nفلک را سقف بشکافیم و طرحی نو دراندازیم',
+          meaning: 'زمان آن رسیده که با جسارت و نگاهی تازه، فصل جدیدی را آغاز کنید. مسیر پیش‌رویتان پر از فرصت‌های الهام‌بخش و خلاقانه است.'
+        },
+        {
+          verse: 'صبر و ظفر هر دو دوستان قدیم‌اند\nبر اثر صبر نوبت ظفر آید',
+          meaning: 'دستیابی به خواسته قلبی شما نزدیک است، تنها کافی است شکیبایی و آرامش خود را حفظ کنید تا پیروزی به زیبایی رقم بخورد.'
+        },
+        {
+          verse: 'دل می‌رود ز دستم صاحبدلان خدا را\nدردا که راز پنهان خواهد شد آشکارا',
+          meaning: 'احساسات پاک و صادقانه‌تان سرانجام دیده و درک خواهد شد. اگر رازی در دل دارید، به‌زودی پاسخی روشن و آرامش‌بخش می‌گیرید.'
+        },
+        {
+          verse: 'چو بشنوی سخن اهل دل مگو که خطاست\nسخن‌شناس نه‌ای جان من خطا اینجاست',
+          meaning: 'به ندای خرد و خیرخواهان واقعی اطراف خود گوش بسپارید؛ در دل راهنمایی‌های صادقانه، کلید گشایش نیت شما نهفته است.'
+        }
+      ];
+
+      let lastFortuneIdx = -1;
+
+      function showRandomFortune() {
+        let idx = Math.floor(Math.random() * hafezFortunes.length);
+        if (idx === lastFortuneIdx) {
+          idx = (idx + 1) % hafezFortunes.length;
+        }
+        lastFortuneIdx = idx;
+        const fortune = hafezFortunes[idx];
+        falVerseEl.textContent = fortune.verse;
+        falInterpretationEl.textContent = fortune.meaning;
+      }
+
+      // Particle Configuration
+      const PARTICLE_COUNT = 780;
+      const particles = [];
+      const shapes = {
+        pomegranate: [],
+        moon: [],
+        book: []
+      };
+
+      let currentShape = 'pomegranate';
+
+      // Atmosphere collections
+      let bokehOrbs = [];
+      let snowParticles = [];
+      let shootingStars = [];
+      let burstParticles = [];
+      let ripples = [];
+
+      // Camera & Interaction State
+      let rotY = 0;
+      let rotX = 0.22;
+      let autoSpin = 0.0042;
+      let velY = 0;
+      let velX = 0;
+      let isDragging = false;
+      let downX = 0;
+      let downY = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let dragDist = 0;
+      let time = 0;
+
+      // Utility linear interpolation
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      // 1. Precompute 3D Target Coordinates for all 3 Morph Shapes
+      function generateAllShapes() {
+        shapes.pomegranate = [];
+        shapes.moon = [];
+        shapes.book = [];
+
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+        // --- Shape A: 3D Pomegranate with Sculpted Golden Crown ---
+        const crownCount = 120;
+        const bodyCount = PARTICLE_COUNT - crownCount;
+
+        for (let i = 0; i < bodyCount; i++) {
+          const yNorm = 1 - (i / (bodyCount - 1)) * 2;
+          const baseR = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+          const theta = goldenAngle * i;
+
+          const bulge = 1 + 0.09 * Math.sin(yNorm * Math.PI * 1.35) + 0.03 * Math.cos(theta * 5);
+          const layer = i % 5 === 0 ? 0.66 + Math.random() * 0.16 : 0.96 + (Math.random() - 0.5) * 0.05;
+
+          const x = Math.cos(theta) * baseR * bulge * layer;
+          const z = Math.sin(theta) * baseR * bulge * layer;
+          const y = yNorm * (yNorm < 0 ? 0.94 : 1.02) * layer - 0.05;
+
+          // Ruby, garnet, rose-gold, warm gold
+          const palette = [
+            [255, 77, 109],
+            [225, 29, 72],
+            [159, 18, 57],
+            [251, 191, 36],
+            [244, 162, 168]
+          ];
+          const col = palette[i % palette.length];
+          shapes.pomegranate.push({
+            x, y, z,
+            r: col[0], g: col[1], b: col[2],
+            size: layer < 0.85 ? 1.5 : 1.9 + Math.random() * 1.4,
+            highlight: i % 16 === 0
+          });
+        }
+
+        const petals = 6;
+        for (let i = 0; i < crownCount; i++) {
+          const t = i / crownCount;
+          const angle = t * Math.PI * 2;
+          const wave = Math.pow(Math.abs(Math.sin(angle * (petals / 2))), 1.55);
+          const isOuter = i % 2 === 0;
+          const rad = isOuter ? 0.21 + wave * 0.12 : 0.17 + wave * 0.06;
+          const y = 0.93 + (isOuter ? 0.12 + wave * 0.28 : 0.07 + wave * 0.17);
+
+          const col = i % 3 === 0 ? [255, 240, 190] : [251, 191, 36];
+          shapes.pomegranate.push({
+            x: Math.cos(angle) * rad,
+            y,
+            z: Math.sin(angle) * rad,
+            r: col[0], g: col[1], b: col[2],
+            size: 1.9 + Math.random() * 1.3,
+            highlight: true
+          });
+        }
+
+        // --- Shape B: Volumetric Golden Crescent Moon & Guiding Star ---
+        const moonCount = PARTICLE_COUNT - 110;
+        let placed = 0;
+        let attempts = 0;
+        while (placed < moonCount && attempts < moonCount * 15) {
+          attempts++;
+          const u = (Math.random() * 2 - 1) * 1.1;
+          const v = (Math.random() * 2 - 1) * 1.1;
+          const dMain = Math.hypot(u, v);
+          const dCut = Math.hypot(u - 0.42, v - 0.16);
+
+          if (dMain < 0.98 && dCut > 0.72) {
+            const zDepth = (Math.random() * 2 - 1) * 0.22 * (1 - dMain * 0.35);
+            const col = placed % 4 === 0
+              ? [255, 255, 255]
+              : (placed % 3 === 0 ? [253, 224, 71] : [251, 191, 36]);
+            shapes.moon.push({
+              x: u - 0.1,
+              y: v,
+              z: zDepth,
+              r: col[0], g: col[1], b: col[2],
+              size: 1.6 + Math.random() * 1.7,
+              highlight: placed % 14 === 0
+            });
+            placed++;
+          }
+        }
+        // Fallback fill if needed
+        while (shapes.moon.length < moonCount) {
+          const a = Math.PI * 0.55 + Math.random() * Math.PI * 1.25;
+          shapes.moon.push({
+            x: Math.cos(a) * 0.85,
+            y: Math.sin(a) * 0.85,
+            z: (Math.random() - 0.5) * 0.18,
+            r: 251, g: 191, b: 36,
+            size: 1.8, highlight: false
+          });
+        }
+        // Sculpted 5-pointed star nestled in the crescent opening
+        for (let i = 0; i < 110; i++) {
+          const t = i / 110;
+          const a = t * Math.PI * 2;
+          const starWave = 0.2 + 0.13 * Math.cos(a * 5);
+          const rad = starWave * (0.35 + Math.random() * 0.65);
+          const sx = 0.36 + Math.cos(a) * rad;
+          const sy = 0.28 + Math.sin(a) * rad;
+          const sz = (Math.random() - 0.5) * 0.18;
+          const col = i % 2 === 0 ? [255, 248, 220] : [255, 110, 140];
+          shapes.moon.push({
+            x: sx, y: sy, z: sz,
+            r: col[0], g: col[1], b: col[2],
+            size: 1.8 + Math.random() * 1.5,
+            highlight: true
+          });
+        }
+
+        // --- Shape C: Open Book (Divan-e Hafez) with Floating Poetry Dust ---
+        const pageCount = PARTICLE_COUNT - 110;
+        for (let i = 0; i < pageCount; i++) {
+          const isRight = i % 2 === 0;
+          const u = Math.random(); // 0 (spine) to 1 (outer edge)
+          const v = Math.random() * 2 - 1; // -1 (bottom) to 1 (top)
+
+          // Graceful curved open book arch
+          const pageArch = Math.sin(u * Math.PI * 0.88) * 0.32 - u * 0.1;
+          const x = (isRight ? 1 : -1) * (0.04 + u * 1.05);
+          const y = v * 0.72 + (Math.random() - 0.5) * 0.02;
+          const z = pageArch + (i % 7 === 0 ? -0.09 : 0); // subtle thickness for cover/pages
+
+          // Warm parchment ivory, gold borders, ruby bookmark/accents
+          const isBorder = u > 0.92 || Math.abs(v) > 0.92;
+          const col = isBorder
+            ? [251, 191, 36]
+            : (i % 19 === 0 ? [225, 29, 72] : (i % 5 === 0 ? [253, 230, 138] : [255, 248, 235]));
+
+          shapes.book.push({
+            x, y, z,
+            r: col[0], g: col[1], b: col[2],
+            size: isBorder ? 2.1 : 1.45 + Math.random() * 1.3,
+            highlight: isBorder || i % 23 === 0
+          });
+        }
+        // Floating golden illumination dust rising from the open Divan
+        for (let i = 0; i < 110; i++) {
+          const u = (Math.random() - 0.5) * 1.7;
+          const hRise = Math.random() * 0.85;
+          shapes.book.push({
+            x: u,
+            y: -0.25 + hRise * 1.35,
+            z: 0.25 + Math.sin(hRise * Math.PI) * 0.35 + (Math.random() - 0.5) * 0.2,
+            r: i % 3 === 0 ? 255 : 251,
+            g: i % 3 === 0 ? 90 : 191,
+            b: i % 3 === 0 ? 120 : 36,
+            size: 1.4 + Math.random() * 1.8,
+            highlight: true
+          });
+        }
+      }
+
+      // Initialize live morphing particles
+      function initParticles() {
+        generateAllShapes();
+        particles.length = 0;
+        const startShape = shapes.pomegranate;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const target = startShape[i];
+          particles.push({
+            x: target.x,
+            y: target.y,
+            z: target.z,
+            r: target.r,
+            g: target.g,
+            b: target.b,
+            size: target.size,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 1.6 + Math.random() * 2.4,
+            highlight: target.highlight
+          });
+        }
+      }
+
+      // Build background bokeh orbs and delicate snowfall/gold dust
+      function initAtmosphere() {
+        bokehOrbs = [];
+        const orbCount = width < 640 ? 9 : 15;
+        const bokehPalette = [
+          'rgba(225, 29, 72, 0.13)',
+          'rgba(245, 158, 11, 0.11)',
+          'rgba(120, 18, 52, 0.16)'
+        ];
+        for (let i = 0; i < orbCount; i++) {
+          bokehOrbs.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 55 + Math.random() * (width < 640 ? 85 : 140),
+            vx: (Math.random() - 0.5) * 0.16,
+            vy: (Math.random() - 0.5) * 0.14,
+            color: bokehPalette[i % bokehPalette.length]
+          });
+        }
+
+        snowParticles = [];
+        const snowCount = Math.min(80, Math.floor((width * height) / 8500));
+        for (let i = 0; i < snowCount; i++) {
+          snowParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.7 + Math.random() * 1.8,
+            vy: 0.25 + Math.random() * 0.65,
+            vx: (Math.random() - 0.5) * 0.22,
+            alpha: 0.18 + Math.random() * 0.52,
+            phase: Math.random() * Math.PI * 2,
+            isGold: Math.random() < 0.35
+          });
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initAtmosphere();
+      }
+
+      // Trigger golden shockwave ripple + optional sparkle burst
+      function triggerRipple(bx, by, burstCount = 24) {
+        ripples.push({
+          age: 0,
+          speed: 0.032,
+          strength: 0.28,
+          band: 0.32
+        });
+
+        const cx = bx !== undefined ? bx : width * 0.5;
+        const cy = by !== undefined ? by : height * 0.49;
+
+        for (let i = 0; i < burstCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.6 + Math.random() * 4.8;
+          const isGold = i % 2 === 0;
+          burstParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.015 + Math.random() * 0.015,
+            size: 1.5 + Math.random() * 2.6,
+            r: isGold ? 255 : 225,
+            g: isGold ? 215 : 29,
+            b: isGold ? 110 : 72
+          });
+        }
+      }
+
+      // Spawn a delicate golden shooting star
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: Math.random() * width * 0.72,
+          y: Math.random() * height * 0.28,
+          len: 70 + Math.random() * 85,
+          speed: 6.5 + Math.random() * 4.5,
+          angle: Math.PI * 0.19 + Math.random() * 0.1,
+          life: 1
+        });
+      }
+
+      // Morph button listeners
+      morphBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextShape = btn.dataset.shape;
+          if (nextShape === currentShape) return;
+          currentShape = nextShape;
+          morphBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          triggerRipple(width * 0.5, height * 0.49, 20);
+        });
+      });
+
+      // Hafez Fortune Modal handlers
+      function openModal() {
+        triggerRipple(width * 0.5, height * 0.49, 36);
+        showRandomFortune();
+        document.body.classList.add('modal-open');
+        falModal.classList.add('open');
+      }
+
+      function closeModal() {
+        document.body.classList.remove('modal-open');
+        falModal.classList.remove('open');
+      }
+
+      openFalBtn.addEventListener('click', openModal);
+      closeFalBtn.addEventListener('click', closeModal);
+      newFalBtn.addEventListener('click', () => {
+        showRandomFortune();
+      });
+      falModal.addEventListener('click', (e) => {
+        if (e.target === falModal) closeModal();
+      });
+
+      // Pointer & Touch Rotation + Tap Burst
+      function onDown(x, y) {
+        isDragging = true;
+        downX = x;
+        downY = y;
+        lastX = x;
+        lastY = y;
+        dragDist = 0;
+        velY = 0;
+        velX = 0;
+      }
+
+      function onMove(x, y) {
+        if (!isDragging) return;
+        const dx = x - lastX;
+        const dy = y - lastY;
+        lastX = x;
+        lastY = y;
+        dragDist += Math.hypot(dx, dy);
+
+        velY = dx * 0.0075;
+        velX = dy * 0.0052;
+        rotY += velY;
+        rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
+      }
+
+      function onUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragDist < 10 && !falModal.classList.contains('open')) {
+          triggerRipple(downX, downY, 22);
+        }
+      }
+
+      canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          onDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', onUp);
+
+      // Main 60fps Cinematic Render Loop
+      function animate() {
+        time += 0.016;
+
+        // Smooth rotational inertia
+        if (!isDragging) {
+          velY *= 0.94;
+          velX *= 0.92;
+          rotY += autoSpin + velY;
+          rotX += velX;
+          rotX = lerp(rotX, currentShape === 'book' ? 0.34 : 0.2, 0.016);
+        }
+
+        // Update ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].age += ripples[i].speed;
+          if (ripples[i].age > 2.4) ripples.splice(i, 1);
+        }
+
+        // 1. Deep Obsidian / Midnight Background with Breathing Ambient Candlelight Glow
+        const candleBreath = 0.88 + 0.12 * Math.sin(time * 2.1) + 0.04 * Math.sin(time * 5.7);
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.5, height * 0.46, 15,
+          width * 0.5, height * 0.46, Math.max(width, height) * 0.8
+        );
+        bgGrad.addColorStop(0, '#240712');
+        bgGrad.addColorStop(0.42, '#10050f');
+        bgGrad.addColorStop(1, '#05040a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Ambient breathing candlelight wash from the lower center
+        const candleGrad = ctx.createRadialGradient(
+          width * 0.5, height * 0.72, 10,
+          width * 0.5, height * 0.72, Math.min(width, height) * 0.65 * candleBreath
+        );
+        candleGrad.addColorStop(0, 'rgba(245, 158, 11, 0.12)');
+        candleGrad.addColorStop(0.5, 'rgba(190, 18, 60, 0.06)');
+        candleGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = candleGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Soft Out-of-Focus Bokeh Orbs
+        for (let i = 0; i < bokehOrbs.length; i++) {
+          const o = bokehOrbs[i];
+          o.x += o.vx;
+          o.y += o.vy;
+          if (o.x < -o.r) o.x = width + o.r;
+          if (o.x > width + o.r) o.x = -o.r;
+          if (o.y < -o.r) o.y = height + o.r;
+          if (o.y > height + o.r) o.y = -o.r;
+
+          const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+          grad.addColorStop(0, o.color);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Delicate Golden Shooting Stars
+        if (Math.random() < 0.0055 && shootingStars.length < 2) {
+          spawnShootingStar();
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.x += Math.cos(st.angle) * st.speed;
+          st.y += Math.sin(st.angle) * st.speed;
+          st.life -= 0.015;
+          if (st.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          const tx = st.x - Math.cos(st.angle) * st.len;
+          const ty = st.y - Math.sin(st.angle) * st.len;
+          const sg = ctx.createLinearGradient(st.x, st.y, tx, ty);
+          sg.addColorStop(0, `rgba(255, 240, 190, ${st.life.toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(255, 240, 190, 0)');
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+
+        // 4. Centerpiece 3D Morphing Particle System
+        const centerX = width * 0.5;
+        const centerY = height * 0.49;
+        const minDim = Math.min(width, height);
+        const radius = Math.min(minDim * 0.31, 180);
+        const fov = 560;
+
+        // Subtle volumetric core glow behind the object
+        const coreGlow = ctx.createRadialGradient(centerX, centerY, 8, centerX, centerY, radius * 1.95);
+        coreGlow.addColorStop(0, currentShape === 'moon' ? 'rgba(251, 191, 36, 0.2)' : 'rgba(225, 29, 72, 0.22)');
+        coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = coreGlow;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius * 1.95, 0, Math.PI * 2);
+        ctx.fill();
+
+        const targetList = shapes[currentShape];
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+
+        const projected = new Array(PARTICLE_COUNT);
+        const morphSpeed = 0.068;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+          const t = targetList[i];
+
+          // Smooth Lerp morphing of position, color, and size
+          p.x = lerp(p.x, t.x, morphSpeed);
+          p.y = lerp(p.y, t.y, morphSpeed);
+          p.z = lerp(p.z, t.z, morphSpeed);
+          p.r = lerp(p.r, t.r, 0.06);
+          p.g = lerp(p.g, t.g, 0.06);
+          p.b = lerp(p.b, t.b, 0.06);
+          p.size = lerp(p.size, t.size, 0.08);
+
+          // Apply gentle breathing + shockwave ripple displacement
+          let disp = 1 + Math.sin(time * 1.8 + p.phase) * 0.015;
+          let rippleBoost = 0;
+          const waveCoord = 1 - p.y;
+          for (let r = 0; r < ripples.length; r++) {
+            const rp = ripples[r];
+            const dist = Math.abs(waveCoord - rp.age);
+            if (dist < rp.band) {
+              const force = Math.cos((dist / rp.band) * Math.PI * 0.5);
+              disp += force * rp.strength * Math.max(0, 1 - rp.age * 0.42);
+              rippleBoost += force * 0.7;
+            }
+          }
+
+          const x0 = p.x * radius * disp;
+          const y0 = -p.y * radius * disp;
+          const z0 = p.z * radius * disp;
+
+          // 3D rotation
+          const x1 = x0 * cosY - z0 * sinY;
+          const z1 = x0 * sinY + z0 * cosY;
+          const y2 = y0 * cosX - z1 * sinX;
+          const z2 = y0 * sinX + z1 * cosX;
+
+          const scale = fov / (fov + z2 + 240);
+          projected[i] = {
+            x: centerX + x1 * scale,
+            y: centerY + y2 * scale,
+            z: z2,
+            scale: scale,
+            size: p.size * scale * (1 + rippleBoost * 0.5),
+            r: Math.min(255, Math.round(p.r + rippleBoost * 65)),
+            g: Math.min(255, Math.round(p.g + rippleBoost * 50)),
+            b: Math.min(255, Math.round(p.b + rippleBoost * 25)),
+            twinkle: 0.7 + 0.3 * Math.sin(time * p.twinkleSpeed + p.phase),
+            highlight: t.highlight || rippleBoost > 0.35
+          };
+        }
+
+        // Depth sort back-to-front (Z-sorting)
+        projected.sort((a, b) => b.z - a.z);
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const pt = projected[i];
+          const depthAlpha = Math.max(0.24, Math.min(1, (pt.scale - 0.34) * 1.48));
+          const a = pt.twinkle * depthAlpha;
+
+          if (pt.highlight && pt.scale > 0.68) {
+            ctx.fillStyle = `rgba(${pt.r}, ${pt.g}, ${pt.b}, ${(a * 0.25).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = `rgba(${pt.r}, ${pt.g}, ${pt.b}, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, Math.max(0.75, pt.size), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Gentle Falling Snow & Golden Dust
+        for (let i = 0; i < snowParticles.length; i++) {
+          const s = snowParticles[i];
+          s.y += s.vy;
+          s.x += s.vx + Math.sin(time * 0.8 + s.phase) * 0.2;
+          if (s.y > height + 6) {
+            s.y = -6;
+            s.x = Math.random() * width;
+          }
+          if (s.x < -6) s.x = width + 6;
+          if (s.x > width + 6) s.x = -6;
+
+          const twinkle = 0.55 + 0.45 * Math.sin(time * 2.2 + s.phase);
+          const colorPrefix = s.isGold ? 'rgba(255, 224, 150, ' : 'rgba(241, 245, 249, ';
+          ctx.fillStyle = colorPrefix + (s.alpha * twinkle).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 6. Tap Burst Sparks & Ruby Seeds
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const bp = burstParticles[i];
+          bp.x += bp.vx;
+          bp.y += bp.vy;
+          bp.vx *= 0.96;
+          bp.vy *= 0.96;
+          bp.life -= bp.decay;
+          if (bp.life <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(${bp.r}, ${bp.g}, ${bp.b}, ${bp.life.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.size * bp.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize immediately
+      window.addEventListener('resize', resize);
+      initParticles();
+      resize();
+      animate();
+    })();
+  </script>
+</body>
+</html>
